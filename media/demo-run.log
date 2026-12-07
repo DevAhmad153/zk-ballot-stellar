@@ -1,0 +1,49 @@
+zk-ballot demo on testnet  verifier CBJ7BFGQOZVIYSZSFWDAEG6QPXR2SYJUXUUTR3D7WRVFRTOQUNTF5Q3M
+https://stellar.expert/explorer/testnet/contract/CBJ7BFGQOZVIYSZSFWDAEG6QPXR2SYJUXUUTR3D7WRVFRTOQUNTF5Q3M
+
+▶ 1. Voter identities (secrets stay in .ballot/, only commitments go on-chain)
+  alice    commitment 48832722…54419640
+  bob      commitment 24600690…75533241
+  carol    commitment 47950742…57048354
+  mallory  commitment 12333636…94672397
+
+▶ 2. Admin registers eligible voters in the on-chain Poseidon Merkle tree
+  alice already registered
+  bob already registered
+  carol already registered
+  ✔ on-chain root == local Poseidon root (31504291…97173876)
+
+▶ 3. Admin opens a poll (3 options); the contract snapshots the voter root
+  ✔ create_poll(1796595037, 3)
+
+▶ 4. Alice proves eligibility off-chain with Caatinga (`ctg zk prove main`)
+  ✔ proof generated in 21.5s
+  public signals: nullifier=43975039…51399003 root=31504291…97173876 poll=1796595037 choice=1
+  private: secret, Merkle path (which leaf she is) — never leave this machine
+
+▶ 5. Invalid proofs are rejected by the verifier on testnet
+  ✔ alice's proof with choice changed 1 → 2: rejected on-chain with InvalidProof
+  ✔ tampered proof (points swapped): rejected on-chain with InvalidProof
+  mallory's proof is valid for her fake root 48192415…80203563
+  ✔ unregistered voter (fake Merkle root): rejected on-chain with InvalidProof
+  ✔ same tampered ballot forced onto the ledger: FAILED in ledger 6114321 (invokeHostFunctionTrapped)  https://stellar.expert/explorer/testnet/tx/0ed0bd599e98c6097d86a98fe03239cb2660491a6a0ee0e2364b764a3a9b575f
+
+▶ 6. Valid ballot is accepted
+  ✔ cast_vote(alice, choice 1) via relayer
+
+▶ 7. Double voting and field aliasing are rejected
+  ✔ alice votes again (same nullifier): rejected on-chain with NullifierAlreadyUsed
+  ✔ alice's nullifier + r (same field element): rejected on-chain with NotAFieldElement
+
+▶ 8. Bob and Carol vote
+  ✔ cast_vote(bob, choice 2)
+  ✔ cast_vote(carol, choice 1)
+
+▶ 9. Caatinga's generic verifier call on the last proof (`ctg zk invoke main --embed-vk`)
+  ✔ verify_proof_embedded returned true
+
+▶ 10. Tally
+  poll 1796595037: [0,2,1]
+  ✔ tally is [0, 2, 1]: 3 accepted ballots, every invalid one rejected
+
+All on-chain expectations met.
