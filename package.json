@@ -1,0 +1,30 @@
+{
+  "name": "zk-ballot-stellar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Anonymous, eligibility-proven voting on Soroban: Circom Groth16 (BLS12-381) + Poseidon Merkle membership on Stellar.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "gen:poseidon": "node scripts/gen-poseidon.mjs",
+    "zk:build": "ctg zk build main --embed-vk",
+    "zk:prove": "ctg zk prove main",
+    "build": "ctg build verifier",
+    "deploy": "ctg deploy verifier --source zk-ballot-admin",
+    "test": "npm run test:js && npm run test:contract",
+    "test:js": "node --test test/poseidon.test.mjs test/circuit.test.mjs",
+    "test:contract": "cargo test --manifest-path contracts/verifier/Cargo.toml",
+    "fixtures": "node scripts/export-fixtures.mjs",
+    "demo": "node scripts/demo.mjs",
+    "doctor": "ctg doctor"
+  },
+  "devDependencies": {
+    "@caatinga/cli": "3.14.1",
+    "@caatinga/core": "3.14.1",
+    "@caatinga/zk": "3.14.1",
+    "@stellar/stellar-sdk": "^16.4.1",
+    "circom2": "0.2.23"
+  }
+}
