@@ -1,0 +1,28 @@
+[package]
+name = "verifier"
+description = "zk-ballot: anonymous eligibility-proven voting (Groth16 BLS12-381 + Poseidon Merkle tree)"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91.1"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soroban-sdk = { version = "27.0.6", features = ["hazmat-crypto"] }
+
+[dev-dependencies]
+soroban-sdk = { version = "27.0.6", features = ["testutils", "hazmat-crypto"] }
+ark-bls12-381 = "0.4.0"
+ark-serialize = "0.4.2"
+ark-ff = "0.4.2"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
