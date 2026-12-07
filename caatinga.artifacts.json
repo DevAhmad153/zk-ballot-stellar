@@ -1,0 +1,31 @@
+{
+  "project": "zk-ballot",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "verifier": {
+          "contractId": "CBJ7BFGQOZVIYSZSFWDAEG6QPXR2SYJUXUUTR3D7WRVFRTOQUNTF5Q3M",
+          "wasmHash": "40c0626350afbd75c83b56d2514cc61eba59eb7318f64394c1fab7a9fca40ead",
+          "deployedAt": "2026-12-06T21:33:21.617Z",
+          "sourcePath": "./contracts/verifier",
+          "wasmPath": "./contracts/verifier/target/wasm32v1-none/release/verifier.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "GBVZ6YWPRKSYZN6KHSLS7GFR5SKGC2BVODOAITJ4Y4KBBANZBCZ46P3B"
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-06T21:33:21.607Z",
+            "checksum": "40c0626350afbd75c83b56d2514cc61eba59eb7318f64394c1fab7a9fca40ead"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "verifier": []
+      }
+    }
+  },
+  "version": 2
+}
