@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>zk-ballot demo film</title>
+<style>
+  :root {
+    --night: #1B1F3B;
+    --night-2: #252A4F;
+    --bone: #EEF0F7;
+    --ipe: #F6C445;
+    --mandacaru: #3FA37A;
+    --cardinal: #E2364F;
+    --lilac: #8C93D9;
+    --ink: #121530;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+  body {
+    font-family: "Bahnschrift", "DIN Alternate", "Segoe UI", sans-serif;
+    color: var(--bone);
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Cascadia Mono", "Cascadia Code", Consolas, monospace; }
+
+  /* Stage backdrop: faint thorn-branch lines of the caatinga */
+  #backdrop { position: absolute; inset: 0; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .el { will-change: transform, opacity; transform-origin: 50% 50%; }
+
+  h1, h2 { font-weight: 700; letter-spacing: -0.01em; line-height: 0.95; }
+  h2 { font-size: 112px; font-variation-settings: "wdth" 100; }
+  .lede { font-size: 40px; font-weight: 350; color: #C9CDE6; line-height: 1.3; max-width: 1150px; }
+  .left { position: absolute; left: 150px; top: 130px; }
+
+  /* ---------- scene 1: the ballot ---------- */
+  #title { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 220px; font-variation-settings: "wdth" 75; }
+  #tagline { position: absolute; left: 0; right: 0; top: 400px; text-align: center; font-size: 50px; font-weight: 350; }
+  #stack { position: absolute; left: 0; right: 0; top: 480px; text-align: center; font-size: 30px; color: var(--lilac); }
+  #ballot {
+    position: absolute; left: 610px; top: 560px; width: 700px; height: 400px;
+    background: var(--bone); color: var(--ink); border-radius: 6px;
+    box-shadow: 0 30px 60px rgba(8, 10, 30, 0.55);
+    padding: 40px 48px;
+  }
+  #ballot .row { display: flex; align-items: baseline; gap: 24px; font-size: 34px; margin-bottom: 34px; position: relative; }
+  #ballot .k { width: 120px; color: #5A5F80; font-size: 26px; }
+  #ballot .v { font-weight: 600; }
+  #ballot .perf { position: absolute; left: 0; right: 0; top: 196px; border-top: 3px dashed #B9BDD6; }
+  #redact { position: absolute; left: 144px; top: -4px; height: 52px; width: 330px; background: var(--ink); border-radius: 3px; transform-origin: 0 50%; }
+  #stamp {
+    position: absolute; right: 36px; bottom: 34px; padding: 10px 26px; border: 6px solid var(--ipe);
+    color: #B8860B; font-size: 44px; font-weight: 700; border-radius: 10px; background: rgba(246,196,69,0.12);
+  }
+  #ballot .box { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; }
+
+  /* ---------- scene 2: promises ---------- */
+  .promise { position: absolute; left: 150px; display: flex; gap: 46px; align-items: center; }
+  .promise .icon { width: 120px; height: 120px; border-radius: 60px; display: flex; align-items: center; justify-content: center; }
+  .promise .t { font-size: 76px; font-weight: 650; font-variation-settings: "wdth" 100; }
+  .promise .s { font-size: 34px; color: #C9CDE6; margin-top: 10px; font-weight: 350; }
+
+  /* ---------- scene 3: journey ---------- */
+  .stepnum { font-size: 30px; color: var(--ipe); font-weight: 700; }
+  .step { position: absolute; width: 330px; }
+  .step .t { font-size: 40px; font-weight: 650; line-height: 1.05; margin-top: 8px; }
+  .step .s { font-size: 26px; color: #C9CDE6; margin-top: 12px; line-height: 1.3; font-weight: 350; }
+  #tree { position: absolute; left: 560px; top: 330px; }
+  .node { position: absolute; width: 58px; height: 58px; border-radius: 29px; background: var(--night-2); border: 4px solid var(--lilac); }
+  .node.leaf { border-radius: 10px; }
+  .edge { position: absolute; height: 4px; background: var(--lilac); transform-origin: 0 50%; opacity: 0.6; }
+  .tag { position: absolute; font-size: 26px; color: #C9CDE6; white-space: nowrap; }
+
+  /* ---------- scene 4: circuit ---------- */
+  #code {
+    position: absolute; left: 150px; top: 330px; width: 1060px; padding: 34px 40px;
+    background: var(--ink); border-radius: 14px; font-size: 25px; line-height: 1.62; color: #C9CDE6;
+    border: 2px solid #2E3466; white-space: pre;
+  }
+  #code .c { color: #6E75A8; }
+  #code .kw { color: var(--ipe); }
+  #code .hl { position: absolute; top: 34px; left: 0; right: 0; height: 41px; background: rgba(246, 196, 69, 0.13); border-left: 6px solid var(--ipe); }
+  .stat { position: absolute; left: 1330px; }
+  .stat .n { font-size: 120px; font-weight: 700; color: var(--ipe); font-variation-settings: "wdth" 85; line-height: 1; }
+  .stat .l { font-size: 32px; color: #C9CDE6; font-weight: 350; }
+
+  /* ---------- scene 5: caatinga rail ---------- */
+  .cmd { position: absolute; left: 150px; display: flex; align-items: center; gap: 30px; }
+  .cmd .pill { font-size: 36px; background: var(--ink); border: 2px solid #2E3466; padding: 16px 30px; border-radius: 40px; }
+  .cmd .what { font-size: 30px; color: #C9CDE6; font-weight: 350; }
+  .tick { width: 54px; height: 54px; border-radius: 27px; background: var(--mandacaru); display: flex; align-items: center; justify-content: center; }
+
+  /* ---------- scene 6: live ---------- */
+  #term {
+    position: absolute; left: 110px; top: 210px; width: 1170px; height: 790px;
+    background: var(--ink); border-radius: 16px; border: 2px solid #2E3466; overflow: hidden;
+  }
+  #term .bar { height: 54px; background: #1A1E40; display: flex; align-items: center; gap: 12px; padding-left: 22px; font-size: 22px; color: #8C93D9; }
+  #term .dot { width: 16px; height: 16px; border-radius: 8px; }
+  #termbody { padding: 22px 28px; font-size: 20px; line-height: 1.55; white-space: pre; color: #C9CDE6; }
+  #termbody .ok { color: #6FD6A6; }
+  #termbody .no { color: #FF7A8C; }
+  #termbody .hd { color: var(--ipe); font-weight: 700; }
+  #termbody .dim { color: #6E75A8; }
+  #caret { display: inline-block; width: 12px; height: 26px; background: var(--ipe); vertical-align: -5px; }
+  #side { position: absolute; left: 1330px; top: 210px; width: 520px; }
+  .barrow { display: flex; align-items: flex-end; gap: 36px; height: 360px; padding: 0 20px; border-bottom: 3px solid #3A4078; }
+  .vbar { width: 120px; position: relative; }
+  .vbar .fill { position: absolute; top: 0; bottom: 0; left: 0; right: 0; background: var(--ipe); border-radius: 10px 10px 0 0; transform-origin: 50% 100%; }
+  .vbar .cnt { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 700; }
+  .opt { display: flex; gap: 36px; padding: 14px 20px 0; font-size: 28px; color: #C9CDE6; }
+  .opt span { width: 120px; text-align: center; }
+  #rejbox { margin-top: 60px; }
+  #rejbox .big { font-size: 130px; font-weight: 700; color: var(--cardinal); line-height: 1; font-variation-settings: "wdth" 80; }
+  #rejbox .l { font-size: 32px; color: #C9CDE6; font-weight: 350; }
+  #replay { position: absolute; left: 110px; top: 1018px; font-size: 22px; color: #6E75A8; }
+
+  /* ---------- scene 7: attacks ---------- */
+  .atk {
+    position: absolute; width: 520px; height: 300px; background: var(--night-2); border-radius: 14px;
+    padding: 34px 36px; border: 2px solid #343A6E;
+  }
+  .atk .t { font-size: 40px; font-weight: 650; line-height: 1.1; }
+  .atk .s { font-size: 25px; color: #C9CDE6; margin-top: 14px; line-height: 1.35; font-weight: 350; }
+  .atk .err { margin-top: 18px; font-size: 24px; color: #FF7A8C; }
+  .rstamp {
+    position: absolute; right: 30px; bottom: 30px; border: 5px solid var(--cardinal); color: var(--cardinal);
+    font-size: 30px; font-weight: 700; padding: 6px 16px; border-radius: 8px; background: rgba(226, 54, 79, 0.1);
+  }
+
+  /* ---------- scene 8/9/10 ---------- */
+  #testnum { position: absolute; left: 150px; top: 280px; font-size: 420px; font-weight: 700; color: var(--mandacaru); line-height: 0.9; font-variation-settings: "wdth" 70; }
+  .limit { position: absolute; left: 150px; font-size: 56px; font-weight: 600; }
+  .limit .s { font-size: 32px; color: #C9CDE6; font-weight: 350; margin-top: 10px; }
+  #outro-title { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 200px; font-variation-settings: "wdth" 75; }
+  .outro-line { position: absolute; left: 0; right: 0; text-align: center; font-size: 44px; }
+</style>
+</head>
+<body>
+<svg id="backdrop" width="1920" height="1080" viewBox="0 0 1920 1080" aria-hidden="true">
+  <defs>
+    <radialGradient id="sun" cx="0.85" cy="0.12" r="0.55">
+      <stop offset="0" stop-color="#2C3266" />
+      <stop offset="1" stop-color="#1B1F3B" />
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sun)" />
+  <g id="thorns" stroke="#2A2F5A" stroke-width="3" fill="none" stroke-linecap="round"></g>
+</svg>
+
+<!-- 1. Ballot hero -->
+<section class="scene" id="s1">
+  <h1 id="title" class="el">zk-ballot</h1>
+  <p id="tagline" class="el">Prove you can vote. Keep who you are to yourself.</p>
+  <p id="stack" class="el">Stellar Soroban, Groth16 on BLS12-381, Poseidon Merkle membership</p>
+  <div id="ballot" class="el">
+    <div class="row"><span class="k">Voter</span><span class="v">Alice Ferreira</span><div id="redact" class="el"></div></div>
+    <div class="row"><span class="k">Poll</span><span class="v">Next community project</span></div>
+    <div class="perf"></div>
+    <div class="row" style="margin-top:56px"><span class="k">Vote</span><span class="box">✓</span><span class="v">Option B</span></div>
+    <div id="stamp" class="el">Counted</div>
+  </div>
+</section>
+
+<!-- 2. Promises -->
+<section class="scene" id="s2">
+  <div class="promise el" id="p1" style="top:170px">
+    <div class="icon" style="background:var(--mandacaru)"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+    <div><div class="t">Only listed voters</div><div class="s">A proof that you are in the voter tree, checked against the root the contract stored.</div></div>
+  </div>
+  <div class="promise el" id="p2" style="top:450px">
+    <div class="icon" style="background:var(--ipe)"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#1B1F3B" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M7 8l5-4 5 4"/></svg></div>
+    <div><div class="t">One vote each, per poll</div><div class="s">A nullifier derived from your secret and the poll. The contract refuses it twice.</div></div>
+  </div>
+  <div class="promise el" id="p3" style="top:730px">
+    <div class="icon" style="background:var(--lilac)"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="#1B1F3B" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M4 20L20 4"/></svg></div>
+    <div><div class="t">Nobody learns who voted what</div><div class="s">Zero knowledge: the chain sees a valid ballot, never which voter cast it.</div></div>
+  </div>
+</section>
+
+<!-- 3. Journey -->
+<section class="scene" id="s3">
+  <div class="left"><h2 class="el" id="s3h">How a vote travels</h2></div>
+  <div id="tree"></div>
+  <div class="step el" id="st1" style="left:150px; top:330px"><div class="stepnum">1</div><div class="t">Alice keeps a secret</div><div class="s">A random number that never leaves her machine.</div></div>
+  <div class="step el" id="st2" style="left:150px; top:600px"><div class="stepnum">2</div><div class="t">Its hash joins the voter tree</div><div class="s">The admin adds the commitment; the contract hashes the tree on-chain with Poseidon.</div></div>
+  <div class="step el" id="st3" style="left:1480px; top:300px"><div class="stepnum">3</div><div class="t">She proves her path</div><div class="s"><span class="mono">ctg zk prove</span>: about 11 seconds on a laptop.</div></div>
+  <div class="step el" id="st4" style="left:1480px; top:560px"><div class="stepnum">4</div><div class="t">Anyone relays it</div><div class="s">No signature needed. The proof is the credential.</div></div>
+  <div class="step el" id="st5" style="left:1480px; top:800px"><div class="stepnum">5</div><div class="t">The contract counts it</div><div class="s">Root, nullifier and pairing check, then the tally moves.</div></div>
+</section>
+
+<!-- 4. Circuit -->
+<section class="scene" id="s4">
+  <div class="left"><h2 class="el" id="s4h">An original circuit</h2></div>
+  <div id="code" class="el mono"></div>
+  <div class="stat el" id="k1" style="top:330px"><div class="n" data-count="2938">0</div><div class="l">non-linear constraints</div></div>
+  <div class="stat el" id="k2" style="top:560px"><div class="n" data-count="1024">0</div><div class="l">voters per tree</div></div>
+  <div class="stat el" id="k3" style="top:790px"><div class="n" data-count="4">0</div><div class="l">public signals, nothing else revealed</div></div>
+</section>
+
+<!-- 5. Caatinga -->
+<section class="scene" id="s5">
+  <div class="left"><h2 class="el" id="s5h">Built on Stellar</h2></div>
+  <div id="rail"></div>
+</section>
+
+<!-- 6. Live -->
+<section class="scene" id="s6">
+  <div class="left" style="top:70px; left:110px"><h2 class="el" id="s6h" style="font-size:96px">Live on Stellar testnet</h2></div>
+  <div id="term" class="el">
+    <div class="bar"><span class="dot" style="background:#E2364F"></span><span class="dot" style="background:#F6C445"></span><span class="dot" style="background:#3FA37A"></span><span class="mono" style="margin-left:18px">npm run demo</span></div>
+    <div id="termbody" class="mono"></div>
+  </div>
+  <div id="side">
+    <div class="barrow">
+      <div class="vbar" style="height:100%"><div class="fill el" id="b0"></div><div class="cnt el" id="c0">0</div></div>
+      <div class="vbar" style="height:100%"><div class="fill el" id="b1"></div><div class="cnt el" id="c1">0</div></div>
+      <div class="vbar" style="height:100%"><div class="fill el" id="b2"></div><div class="cnt el" id="c2">0</div></div>
+    </div>
+    <div class="opt"><span>Option A</span><span>Option B</span><span>Option C</span></div>
+    <div id="rejbox"><div class="big el" id="rejn">0</div><div class="l">invalid ballots rejected by the contract</div></div>
+  </div>
+  <div id="replay"></div>
+</section>
+
+<!-- 7. Attacks -->
+<section class="scene" id="s7">
+  <div class="left" style="top:90px"><h2 class="el" id="s7h">Every cheat bounces off</h2></div>
+  <div id="atks"></div>
+</section>
+
+<!-- 8. Tests -->
+<section class="scene" id="s8">
+  <div id="testnum" class="el">0</div>
+  <div class="left" style="top:330px; left:690px">
+    <h2 class="el" id="s8h" style="font-size:96px">tests passing</h2>
+    <p class="lede el" id="s8l" style="margin-top:40px; max-width:900px">25 contract tests with real proofs, 11 circuit and hash tests, and a testnet run that fails loudly if any rejection doesn't happen.</p>
+  </div>
+</section>
+
+<!-- 9. Limits -->
+<section class="scene" id="s9">
+  <div class="left"><h2 class="el" id="s9h">What it does not promise</h2></div>
+  <div class="limit el" id="l1" style="top:360px">The trusted setup is a single-party dev ceremony<div class="s">Fine for testnet. Production needs a multi-party ceremony.</div></div>
+  <div class="limit el" id="l2" style="top:580px">The admin decides who is eligible<div class="s">The proof shows you are on the list, not that the list is fair.</div></div>
+  <div class="limit el" id="l3" style="top:800px">Anonymity grows with the voter list<div class="s">Accounts, IPs and timing sit outside the proof. Use a relayer.</div></div>
+</section>
+
+<!-- 10. Outro -->
+<section class="scene" id="s10">
+  <h1 id="outro-title" class="el">zk-ballot</h1>
+  <p class="outro-line el mono" id="o1" style="top:540px">github.com/Muyideen-js/zk-ballot-stellar</p>
+  <p class="outro-line el" id="o2" style="top:640px; font-size:34px; color:#C9CDE6"></p>
+  <p class="outro-line el" id="o3" style="top:720px; font-size:34px; color:var(--ipe)">Circuit, Soroban verifier, scripts, threat model and build notes inside.</p>
+</section>
+
+<script src="data.js"></script>
+<script src="timeline.js"></script>
+</body>
+</html>
