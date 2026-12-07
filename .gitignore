@@ -1,0 +1,21 @@
+node_modules
+target
+contracts/verifier/test_snapshots
+
+# Local voter secrets and witnesses: never commit.
+.ballot/
+circuits/input.json
+.env*
+
+# Caatinga ZK build output. Only the artifacts that match the deployed testnet
+# verifier are committed, so anyone can prove against it without re-running the
+# (single-party, dev) trusted setup.
+.artifacts/*
+!.artifacts/zk/
+.artifacts/zk/*
+!.artifacts/zk/main/
+.artifacts/zk/main/*
+!.artifacts/zk/main/verification_key.json
+!.artifacts/zk/main/circuit_final.zkey
+!.artifacts/zk/main/ceremony.json
+!.artifacts/zk/main/main_js/
